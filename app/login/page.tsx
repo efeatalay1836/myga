@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { use, useActionState } from "react";
 import { login } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,8 +13,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export default function LoginPage() {
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reason?: string }>;
+}) {
   const [state, action, pending] = useActionState(login, undefined);
+  // Only set when the proxy redirected here because the session was missing
+  // or expired - not on a normal, direct visit to /login (e.g. after
+  // signing out, which redirects here without this param).
+  const sessionExpired = use(searchParams).reason === "session_expired";
 
   return (
     <div className="flex flex-1 items-center justify-center px-4 py-12">
@@ -26,6 +34,11 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {sessionExpired && (
+            <p className="mb-4 rounded-lg border border-border bg-muted px-3 py-2 text-base text-foreground">
+              Please sign in to continue
+            </p>
+          )}
           <form action={action} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="email">Email</Label>
