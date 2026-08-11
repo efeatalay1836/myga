@@ -12,7 +12,7 @@ type ZonedParts = {
   second: number;
 };
 
-const partsFormatter = new Intl.DateTimeFormat("en-US", {
+const partsFormatter = new Intl.DateTimeFormat("tr-TR", {
   timeZone: SCHOOL_TIMEZONE,
   hourCycle: "h23",
   year: "numeric",
@@ -78,13 +78,15 @@ export function zonedToInstant(
 // Every user-facing date/time string in the schedule should go through
 // this, so SCHOOL_TIMEZONE is the one and only source of truth for what
 // "now", "today", and lesson times mean - it can't be silently overridden
-// by a caller since it's applied last.
+// by a caller since it's applied last. Locale is explicitly fixed to
+// "tr-TR" (not detected from the browser) so month/weekday names are always
+// Turkish and always spelled the same way, regardless of viewer settings.
 export function formatInSchoolTz(
   instant: Date | string,
   options: Intl.DateTimeFormatOptions
 ): string {
   const date = typeof instant === "string" ? new Date(instant) : instant;
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat("tr-TR", {
     ...options,
     timeZone: SCHOOL_TIMEZONE,
   }).format(date);

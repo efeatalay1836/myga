@@ -3,15 +3,14 @@
 import { redirect } from "next/navigation";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { t } from "@/lib/i18n/tr";
 
 export type LoginState = { error: string } | undefined;
 
-const WRONG_CREDENTIALS = "Wrong email or password. Please try again.";
-const NETWORK_ERROR =
-  "Couldn't reach the server. Check your connection and try again.";
-const INACTIVE_ERROR =
-  "Your account has been deactivated. Contact your school admin.";
-const GENERIC_ERROR = "Something went wrong. Please try again.";
+const WRONG_CREDENTIALS = t.auth.errors.wrongCredentials;
+const NETWORK_ERROR = t.auth.errors.network;
+const INACTIVE_ERROR = t.auth.errors.inactive;
+const GENERIC_ERROR = t.auth.errors.generic;
 
 export async function login(
   _prevState: LoginState,
@@ -26,7 +25,7 @@ export async function login(
     !email.trim() ||
     !password
   ) {
-    return { error: "Enter your email and password." };
+    return { error: t.auth.errors.missingCredentials };
   }
 
   // Everything here can fail (bad creds, no network, RLS denial, etc).

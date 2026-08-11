@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { t } from "@/lib/i18n/tr";
 
 export default function LoginPage({
   searchParams,
@@ -28,20 +29,18 @@ export default function LoginPage({
     <div className="flex flex-1 items-center justify-center px-4 py-12">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-xl">Sign in</CardTitle>
-          <CardDescription className="text-base">
-            Enter your email and password to view your schedule.
-          </CardDescription>
+          <CardTitle className="text-xl">{t.auth.signIn}</CardTitle>
+          <CardDescription className="text-base">{t.auth.subtitle}</CardDescription>
         </CardHeader>
         <CardContent>
           {sessionExpired && (
             <p className="mb-4 rounded-lg border border-border bg-muted px-3 py-2 text-base text-foreground">
-              Please sign in to continue
+              {t.auth.sessionPrompt}
             </p>
           )}
           <form action={action} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t.auth.email}</Label>
               <Input
                 id="email"
                 name="email"
@@ -52,7 +51,7 @@ export default function LoginPage({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t.auth.password}</Label>
               <Input
                 id="password"
                 name="password"
@@ -70,7 +69,7 @@ export default function LoginPage({
               disabled={pending}
               className="mt-2 h-11 w-full text-base"
             >
-              {pending ? "Signing in…" : "Sign in"}
+              {pending ? t.auth.signingIn : t.auth.signIn}
             </Button>
           </form>
         </CardContent>

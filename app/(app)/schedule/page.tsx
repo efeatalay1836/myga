@@ -8,19 +8,8 @@ import {
   ymdToInstant,
   type ScheduleView,
 } from "@/lib/schedule/date-range";
+import { LESSON_SELECT, mapLessonRow, type Lesson, type LessonRow } from "@/lib/schedule/lessons";
 import { ScheduleView as ScheduleViewComponent } from "./schedule-view";
-import type { Lesson } from "./lesson-card";
-
-type LessonRow = {
-  id: string;
-  starts_at: string;
-  ends_at: string;
-  lesson_type: string;
-  skill_level: string;
-  status: string;
-  notes: string | null;
-  lesson_students: { students: { id: string; full_name: string } | null }[] | null;
-};
 
 export default async function SchedulePage({
   searchParams,
@@ -45,27 +34,19 @@ export default async function SchedulePage({
   const { data: rows } = user
     ? await supabase
         .from("lessons")
-        .select(
-          "id, starts_at, ends_at, lesson_type, skill_level, status, notes, lesson_students(students(id, full_name))"
-        )
+        .select(LESSON_SELECT)
         .eq("teacher_id", user.id)
         .gte("starts_at", startInstant.toISOString())
         .lt("starts_at", endInstant.toISOString())
         .order("starts_at", { ascending: true })
     : { data: [] as LessonRow[] };
 
-  const lessons: Lesson[] = ((rows ?? []) as LessonRow[]).map((row) => ({
-    id: row.id,
-    startsAt: row.starts_at,
-    endsAt: row.ends_at,
-    lessonType: row.lesson_type,
-    skillLevel: row.skill_level,
-    status: row.status,
-    notes: row.notes,
-    studentNames: (row.lesson_students ?? [])
-      .map((ls) => ls.students?.full_name)
-      .filter((name): name is string => Boolean(name)),
-  }));
+  // Supabase infers a type from the select string, but without a generated
+  // Database schema it misjudges the nested lesson_students->students embed
+  // as an array; it's actually a single object (a straight FK), confirmed
+  // against the live API. Casting through `unknown` overrides that with our
+  // own verified-correct LessonRow shape.
+  const lessons: Lesson[] = ((rows ?? []) as unknown as LessonRow[]).map(mapLessonRow);
 
   return <ScheduleViewComponent view={view} anchor={anchor} lessons={lessons} />;
 }

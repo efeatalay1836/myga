@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { SegmentedNav } from "@/components/segmented-nav";
+import { DateJumpForm } from "@/components/date-jump-form";
 import {
   addDays,
   formatDateParam,
@@ -15,16 +17,27 @@ import {
   type YMD,
 } from "@/lib/schedule/date-range";
 import { formatInSchoolTz } from "@/lib/schedule/timezone";
+import { t } from "@/lib/i18n/tr";
 import { LessonCard, type Lesson } from "./lesson-card";
 
 const VIEWS: { value: ScheduleViewType; label: string }[] = [
-  { value: "day", label: "Day" },
-  { value: "week", label: "Week" },
-  { value: "month", label: "Month" },
+  { value: "day", label: t.schedule.day },
+  { value: "week", label: t.schedule.week },
+  { value: "month", label: t.schedule.month },
 ];
 
-function hrefFor(view: ScheduleViewType, date: YMD): string {
-  return `/schedule?view=${view}&date=${formatDateParam(date)}`;
+function hrefFor(
+  basePath: string,
+  extraParams: Record<string, string>,
+  view: ScheduleViewType,
+  date: YMD
+): string {
+  const params = new URLSearchParams({
+    ...extraParams,
+    view,
+    date: formatDateParam(date),
+  });
+  return `${basePath}?${params.toString()}`;
 }
 
 function rangeLabel(view: ScheduleViewType, anchor: YMD, start: YMD): string {
@@ -56,10 +69,14 @@ export function ScheduleView({
   view,
   anchor,
   lessons,
+  basePath = "/schedule",
+  extraParams = {},
 }: {
   view: ScheduleViewType;
   anchor: YMD;
   lessons: Lesson[];
+  basePath?: string;
+  extraParams?: Record<string, string>;
 }) {
   const { start, end } = getViewRange(view, anchor);
 
@@ -68,9 +85,10 @@ export function ScheduleView({
     return t >= ymdToInstant(start) && t < ymdToInstant(end);
   });
 
-  const prevHref = hrefFor(view, shiftAnchor(anchor, view, -1));
-  const nextHref = hrefFor(view, shiftAnchor(anchor, view, 1));
-  const todayHref = hrefFor(view, todayYMD());
+  const href = (v: ScheduleViewType, date: YMD) => hrefFor(basePath, extraParams, v, date);
+  const prevHref = href(view, shiftAnchor(anchor, view, -1));
+  const nextHref = href(view, shiftAnchor(anchor, view, 1));
+  const todayHref = href(view, todayYMD());
 
   return (
     <div className="flex flex-1 flex-col">
@@ -79,14 +97,14 @@ export function ScheduleView({
           <div className="flex items-center gap-1">
             <Link
               href={prevHref}
-              aria-label="Previous"
+              aria-label={t.schedule.previousAria}
               className="flex size-11 items-center justify-center rounded-lg text-foreground hover:bg-muted"
             >
               <ChevronLeft className="size-5" />
             </Link>
             <Link
               href={nextHref}
-              aria-label="Next"
+              aria-label={t.schedule.nextAria}
               className="flex size-11 items-center justify-center rounded-lg text-foreground hover:bg-muted"
             >
               <ChevronRight className="size-5" />
@@ -99,35 +117,34 @@ export function ScheduleView({
             href={todayHref}
             className="flex h-11 items-center rounded-lg px-3 text-base font-medium text-primary hover:bg-muted"
           >
-            Today
+            {t.common.today}
           </Link>
         </div>
 
-        <nav
-          aria-label="Schedule view"
-          className="flex gap-1 rounded-lg bg-muted p-1"
-        >
-          {VIEWS.map((v) => (
-            <Link
-              key={v.value}
-              href={hrefFor(v.value, anchor)}
-              aria-current={v.value === view ? "page" : undefined}
-              className={
-                "flex h-11 flex-1 items-center justify-center rounded-md text-base font-medium transition-colors " +
-                (v.value === view
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-muted-foreground")
-              }
-            >
-              {v.label}
-            </Link>
-          ))}
-        </nav>
+        <SegmentedNav
+          ariaLabel={t.schedule.viewNavAriaLabel}
+          options={VIEWS.map((v) => ({
+            href: href(v.value, anchor),
+            label: v.label,
+            active: v.value === view,
+          }))}
+        />
+
+        <DateJumpForm
+          action={basePath}
+          anchor={anchor}
+          hiddenParams={{ ...extraParams, view }}
+        />
       </div>
 
       <div className="flex-1 px-4 py-4">
         {view === "month" ? (
-          <MonthGrid anchor={anchor} lessons={inRange} />
+          <MonthGrid
+            anchor={anchor}
+            lessons={inRange}
+            basePath={basePath}
+            extraParams={extraParams}
+          />
         ) : view === "week" ? (
           <WeekAgenda start={start} lessons={inRange} />
         ) : (
@@ -140,11 +157,7 @@ export function ScheduleView({
 
 function DayAgenda({ lessons }: { lessons: Lesson[] }) {
   if (lessons.length === 0) {
-    return (
-      <p className="text-base text-muted-foreground">
-        No lessons scheduled for this day.
-      </p>
-    );
+    return <p className="text-base text-muted-foreground">{t.schedule.noLessonsDay}</p>;
   }
   return (
     <ul className="flex flex-col gap-2">
@@ -182,10 +195,10 @@ function WeekAgenda({ start, lessons }: { start: YMD; lessons: Lesson[] }) {
                   day: "numeric",
                 })}
               </span>
-              {isToday && <Badge>Today</Badge>}
+              {isToday && <Badge>{t.common.today}</Badge>}
             </div>
             {dayLessons.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No lessons</p>
+              <p className="text-sm text-muted-foreground">{t.schedule.noLessons}</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {dayLessons.map((lesson) => (
@@ -200,9 +213,17 @@ function WeekAgenda({ start, lessons }: { start: YMD; lessons: Lesson[] }) {
   );
 }
 
-const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-function MonthGrid({ anchor, lessons }: { anchor: YMD; lessons: Lesson[] }) {
+function MonthGrid({
+  anchor,
+  lessons,
+  basePath,
+  extraParams,
+}: {
+  anchor: YMD;
+  lessons: Lesson[];
+  basePath: string;
+  extraParams: Record<string, string>;
+}) {
   const monthStart: YMD = { year: anchor.year, month: anchor.month, day: 1 };
   const gridStart = startOfWeek(monthStart);
   const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
@@ -212,7 +233,7 @@ function MonthGrid({ anchor, lessons }: { anchor: YMD; lessons: Lesson[] }) {
   return (
     <div>
       <div className="mb-1 grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted-foreground">
-        {WEEKDAY_LABELS.map((w) => (
+        {t.schedule.weekdayShort.map((w) => (
           <span key={w}>{w}</span>
         ))}
       </div>
@@ -227,7 +248,7 @@ function MonthGrid({ anchor, lessons }: { anchor: YMD; lessons: Lesson[] }) {
           return (
             <Link
               key={formatDateParam(day)}
-              href={hrefFor("day", day)}
+              href={hrefFor(basePath, extraParams, "day", day)}
               className={
                 "flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-sm " +
                 (inMonth ? "text-foreground" : "text-muted-foreground/50") +

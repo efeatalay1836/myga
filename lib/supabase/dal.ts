@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 // cache() memoizes per request, so calling this from both a layout and a
@@ -31,3 +32,16 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 
   return data;
 });
+
+// Server-side guard for the admin area. Deliberately re-checked from both
+// the admin layout (blocks the initial visit) and the admin page itself
+// (re-verified on every navigation within /admin, since query-param
+// navigations re-render the page even when the shared layout doesn't) -
+// role is never trusted from the browser.
+export async function requireAdminProfile(): Promise<Profile> {
+  const profile = await getProfile();
+  if (!profile || profile.role !== "admin" || !profile.is_active) {
+    redirect("/schedule");
+  }
+  return profile;
+}

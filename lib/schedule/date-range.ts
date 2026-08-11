@@ -1,4 +1,4 @@
-import { getZonedParts, zonedToInstant } from "./timezone";
+import { formatInSchoolTz, getZonedParts, zonedToInstant } from "./timezone";
 
 export type ScheduleView = "day" | "week" | "month";
 
@@ -56,11 +56,30 @@ function addMonths(ymd: YMD, months: number): YMD {
   return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
 }
 
-function weekdayOf(ymd: YMD): number {
+export function weekdayOf(ymd: YMD): number {
   // 0 = Sunday ... 6 = Saturday. Day-of-week for a calendar date is
   // timezone-independent once the date itself is resolved, so UTC math is
   // fine here too.
   return new Date(Date.UTC(ymd.year, ymd.month - 1, ymd.day)).getUTCDay();
+}
+
+// Spells a calendar date out in full, e.g. "12 Ağustos 2026", with the
+// month named so there's no numeric day/month order for anyone to misread.
+// Uses Intl with the locale explicitly fixed to "tr-TR" (via
+// formatInSchoolTz) - not detected from the browser - so it can't drift
+// from what's shown everywhere else, and produces the natural Turkish word
+// order (weekday last: "12 Ağustos 2026 Çarşamba") rather than an
+// English-style hand-built string.
+export function spellOutDate(
+  ymd: YMD,
+  { includeWeekday = true }: { includeWeekday?: boolean } = {}
+): string {
+  return formatInSchoolTz(
+    ymdToInstant(ymd),
+    includeWeekday
+      ? { weekday: "long", day: "numeric", month: "long", year: "numeric" }
+      : { day: "numeric", month: "long", year: "numeric" }
+  );
 }
 
 // Monday-start week.
