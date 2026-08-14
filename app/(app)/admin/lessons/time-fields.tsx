@@ -26,16 +26,36 @@ function parseHHMM(value: string): number | null {
 // Every 15 minutes across a full day.
 const TIME_OPTIONS = Array.from({ length: 96 }, (_, i) => toHHMM(i * 15));
 
+// Picks the duration dropdown value that reproduces the given start/end
+// pair, or "custom" if the gap doesn't match any of the presets - used to
+// prefill an existing lesson, which may have a non-standard length.
+function matchingDuration(startTime: string, endTime: string): string {
+  const start = parseHHMM(startTime);
+  const end = parseHHMM(endTime);
+  if (start === null || end === null) return "custom";
+  const diff = end - start;
+  const preset = t.lessonForm.durationOptions.find(
+    (o) => o.value !== "custom" && Number(o.value) === diff
+  );
+  return preset ? preset.value : "custom";
+}
+
 export function TimeFields({
   defaultStartTime = "09:00",
-  defaultDurationMinutes = 60,
+  defaultEndTime,
 }: {
   defaultStartTime?: string;
-  defaultDurationMinutes?: number;
+  // Omit for a new lesson (defaults to a 1-hour slot); pass the existing
+  // end time when prefilling an edit so the duration dropdown can match it.
+  defaultEndTime?: string;
 }) {
   const [startTime, setStartTime] = useState(defaultStartTime);
-  const [duration, setDuration] = useState(String(defaultDurationMinutes));
-  const [customEndTime, setCustomEndTime] = useState(defaultStartTime);
+  const initialEndTime =
+    defaultEndTime ?? toHHMM((parseHHMM(defaultStartTime) ?? 0) + 60);
+  const [duration, setDuration] = useState(() =>
+    matchingDuration(defaultStartTime, initialEndTime)
+  );
+  const [customEndTime, setCustomEndTime] = useState(initialEndTime);
 
   const isCustom = duration === "custom";
   const startMinutes = parseHHMM(startTime) ?? 0;

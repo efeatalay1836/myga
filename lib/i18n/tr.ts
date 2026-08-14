@@ -15,6 +15,9 @@ export const t = {
     add: "Ekle",
     adding: "Ekleniyor…",
     change: "Değiştir",
+    delete: "Sil",
+    deleting: "Siliniyor…",
+    back: "Geri dön",
     genericError: "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
   },
 
@@ -84,6 +87,7 @@ export const t = {
 
   lessonForm: {
     title: "Ders ekle",
+    editTitle: "Dersi düzenle",
     teacher: "Öğretmen",
     date: "Tarih",
     startTime: "Başlangıç saati",
@@ -101,17 +105,15 @@ export const t = {
     groupCategory: "Grup kategorisi",
     chooseGroupCategory: "Grup kategorisi seçin",
     skillLevel: "Seviye",
-    students: "Öğrenciler",
+    status: "Durum",
+    studentName: "Öğrenci adı",
+    studentPhone: "Telefon numarası",
     notes: "Notlar",
     saveAnyway: "Yine de kaydet",
     clashConfirmHint: "Bu kasıtlıysa yine de kaydedebilirsiniz.",
     savingForDate: (date: string) => `${date} için kaydediliyor. `,
     searchTeachers: "Öğretmen ara…",
     noTeachersMatch: "Eşleşen öğretmen yok.",
-    searchStudents: "Öğrenci ara…",
-    noStudentsMatch: "Eşleşen öğrenci yok.",
-    newStudentName: "Yeni öğrenci adı",
-    removeStudent: (name: string) => `${name} kaldır`,
   },
 
   lessonActions: {
@@ -119,9 +121,9 @@ export const t = {
     chooseDate: "Bir tarih seçin.",
     enterTimes: "Başlangıç ve bitiş saati girin.",
     chooseLessonType: "Bir ders türü seçin.",
-    pickStudent: "En az bir öğrenci seçin.",
     chooseSkillLevel: "Bir seviye seçin.",
     chooseGroupCategory: "Bir grup kategorisi seçin.",
+    chooseStatus: "Bir durum seçin.",
     endAfterStart: "Bitiş saati başlangıç saatinden sonra olmalı.",
     chooseActiveTeacher: "Aktif bir öğretmen seçin.",
     clashSingle: (date: string) =>
@@ -129,10 +131,11 @@ export const t = {
     clashMultiple: (count: number, date: string) =>
       `Bu, öğretmenin ${date} tarihinde zaten sahip olduğu ${count} başka dersle çakışıyor.`,
     saveFailed: "Ders kaydedilemedi. Tekrar deneyin.",
-    linkFailed: "Ders kaydedildi, ancak öğrenciler eklenemedi. Dersi açıp tekrar deneyin.",
     generic: "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-    enterName: "Bir ad girin.",
-    addStudentFailed: "Öğrenci eklenemedi. Tekrar deneyin.",
+    deleteTitle: "Ders silinsin mi?",
+    deleteDescription: "Bu işlem geri alınamaz. Ders kalıcı olarak silinecek.",
+    deleteFailed: "Ders silinemedi. Tekrar deneyin.",
+    notFound: "Ders bulunamadı.",
   },
 
   // Database values stay in English (lesson_type, skill_level,

@@ -7,14 +7,15 @@ export type Lesson = {
   groupCategory: string | null; // only set when lessonType === "group"
   status: string;
   notes: string | null;
-  studentNames: string[];
+  studentName: string | null;
+  studentPhone: string | null; // only ever set when lessonType === "private"
 };
 
 // Shared shape for every lessons query in the app (teacher's own schedule,
 // admin all-teachers, admin one-teacher) so the select string and row
 // mapping only exist once.
 export const LESSON_SELECT =
-  "id, starts_at, ends_at, lesson_type, skill_level, group_category, status, notes, lesson_students(students(id, full_name))";
+  "id, starts_at, ends_at, lesson_type, skill_level, group_category, status, notes, student_name, student_phone";
 
 export type LessonRow = {
   id: string;
@@ -25,7 +26,8 @@ export type LessonRow = {
   group_category: string | null;
   status: string;
   notes: string | null;
-  lesson_students: { students: { id: string; full_name: string } | null }[] | null;
+  student_name: string | null;
+  student_phone: string | null;
 };
 
 export function mapLessonRow(row: LessonRow): Lesson {
@@ -38,9 +40,8 @@ export function mapLessonRow(row: LessonRow): Lesson {
     groupCategory: row.group_category,
     status: row.status,
     notes: row.notes,
-    studentNames: (row.lesson_students ?? [])
-      .map((ls) => ls.students?.full_name)
-      .filter((name): name is string => Boolean(name)),
+    studentName: row.student_name,
+    studentPhone: row.student_phone,
   };
 }
 

@@ -71,12 +71,16 @@ export function ScheduleView({
   lessons,
   basePath = "/schedule",
   extraParams = {},
+  editable = false,
 }: {
   view: ScheduleViewType;
   anchor: YMD;
   lessons: Lesson[];
   basePath?: string;
   extraParams?: Record<string, string>;
+  // Only ever set by the admin one-teacher view - a teacher's own schedule
+  // is read-only, so its lesson cards never become edit links.
+  editable?: boolean;
 }) {
   const { start, end } = getViewRange(view, anchor);
 
@@ -89,6 +93,13 @@ export function ScheduleView({
   const prevHref = href(view, shiftAnchor(anchor, view, -1));
   const nextHref = href(view, shiftAnchor(anchor, view, 1));
   const todayHref = href(view, todayYMD());
+
+  const lessonHref = editable
+    ? (lessonId: string) => {
+        const params = new URLSearchParams({ ...extraParams, view, date: formatDateParam(anchor) });
+        return `/admin/lessons/${lessonId}/edit?${params.toString()}`;
+      }
+    : undefined;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -146,29 +157,43 @@ export function ScheduleView({
             extraParams={extraParams}
           />
         ) : view === "week" ? (
-          <WeekAgenda start={start} lessons={inRange} />
+          <WeekAgenda start={start} lessons={inRange} lessonHref={lessonHref} />
         ) : (
-          <DayAgenda lessons={inRange} />
+          <DayAgenda lessons={inRange} lessonHref={lessonHref} />
         )}
       </div>
     </div>
   );
 }
 
-function DayAgenda({ lessons }: { lessons: Lesson[] }) {
+function DayAgenda({
+  lessons,
+  lessonHref,
+}: {
+  lessons: Lesson[];
+  lessonHref?: (lessonId: string) => string;
+}) {
   if (lessons.length === 0) {
     return <p className="text-base text-muted-foreground">{t.schedule.noLessonsDay}</p>;
   }
   return (
     <ul className="flex flex-col gap-2">
       {lessons.map((lesson) => (
-        <LessonCard key={lesson.id} lesson={lesson} />
+        <LessonCard key={lesson.id} lesson={lesson} href={lessonHref?.(lesson.id)} />
       ))}
     </ul>
   );
 }
 
-function WeekAgenda({ start, lessons }: { start: YMD; lessons: Lesson[] }) {
+function WeekAgenda({
+  start,
+  lessons,
+  lessonHref,
+}: {
+  start: YMD;
+  lessons: Lesson[];
+  lessonHref?: (lessonId: string) => string;
+}) {
   const today = todayYMD();
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
 
@@ -202,7 +227,7 @@ function WeekAgenda({ start, lessons }: { start: YMD; lessons: Lesson[] }) {
             ) : (
               <ul className="flex flex-col gap-2">
                 {dayLessons.map((lesson) => (
-                  <LessonCard key={lesson.id} lesson={lesson} />
+                  <LessonCard key={lesson.id} lesson={lesson} href={lessonHref?.(lesson.id)} />
                 ))}
               </ul>
             )}

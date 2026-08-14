@@ -30,6 +30,11 @@ function hrefFor(anchor: YMD, hideEmpty: boolean): string {
   return `/admin?${params.toString()}`;
 }
 
+function editHrefFor(lessonId: string, anchor: YMD): string {
+  const params = new URLSearchParams({ mode: "all", date: formatDateParam(anchor) });
+  return `/admin/lessons/${lessonId}/edit?${params.toString()}`;
+}
+
 export async function AllTeachersDay({
   anchor,
   hideEmpty,
@@ -58,7 +63,7 @@ export async function AllTeachersDay({
   ]);
 
   // See the comment in schedule/page.tsx: casting through `unknown` because
-  // Supabase's select-string type inference misjudges this nested embed.
+  // Supabase's select-string type inference can't specialize a non-literal string.
   const lessonsByTeacher = new Map<string, Lesson[]>();
   for (const row of (lessonRows ?? []) as unknown as LessonRowWithTeacher[]) {
     const list = lessonsByTeacher.get(row.teacher_id) ?? [];
@@ -163,6 +168,7 @@ export async function AllTeachersDay({
                           key={lesson.id}
                           lesson={lesson}
                           overlapping={overlapping.has(lesson.id)}
+                          href={editHrefFor(lesson.id, anchor)}
                         />
                       ))}
                     </ul>

@@ -51,7 +51,7 @@ export async function OneTeacherView({
     .order("starts_at", { ascending: true });
 
   // See the comment in schedule/page.tsx: casting through `unknown` because
-  // Supabase's select-string type inference misjudges this nested embed.
+  // Supabase's select-string type inference can't specialize a non-literal string.
   const lessons: Lesson[] = ((rows ?? []) as unknown as LessonRow[]).map(mapLessonRow);
 
   return (
@@ -73,6 +73,7 @@ export async function OneTeacherView({
         lessons={lessons}
         basePath="/admin"
         extraParams={{ mode: "teacher", teacherId: selected.id }}
+        editable
       />
     </div>
   );

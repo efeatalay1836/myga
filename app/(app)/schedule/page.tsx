@@ -41,11 +41,10 @@ export default async function SchedulePage({
         .order("starts_at", { ascending: true })
     : { data: [] as LessonRow[] };
 
-  // Supabase infers a type from the select string, but without a generated
-  // Database schema it misjudges the nested lesson_students->students embed
-  // as an array; it's actually a single object (a straight FK), confirmed
-  // against the live API. Casting through `unknown` overrides that with our
-  // own verified-correct LessonRow shape.
+  // Supabase infers a type from the select string, but LESSON_SELECT is a
+  // plain `string` variable (not a literal), so without a generated
+  // Database schema it can't specialize the row shape. Casting through
+  // `unknown` overrides that with our own verified-correct LessonRow shape.
   const lessons: Lesson[] = ((rows ?? []) as unknown as LessonRow[]).map(mapLessonRow);
 
   return <ScheduleViewComponent view={view} anchor={anchor} lessons={lessons} />;
