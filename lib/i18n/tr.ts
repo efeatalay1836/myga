@@ -28,6 +28,7 @@ export const t = {
   },
 
   nav: {
+    admin: "Yönetim",
     schedule: "Program",
     signOut: "Çıkış yap",
   },
