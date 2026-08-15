@@ -15,6 +15,7 @@ export const t = {
     add: "Ekle",
     adding: "Ekleniyor…",
     change: "Değiştir",
+    edit: "Düzenle",
     delete: "Sil",
     deleting: "Siliniyor…",
     back: "Geri dön",
@@ -27,7 +28,7 @@ export const t = {
   },
 
   nav: {
-    admin: "Yönetim",
+    schedule: "Program",
     signOut: "Çıkış yap",
   },
 
@@ -83,6 +84,44 @@ export const t = {
     changeTeacher: "Öğretmeni değiştir",
     searchTeachers: "Öğretmen ara…",
     noTeachersMatch: (query: string) => `"${query}" ile eşleşen öğretmen bulunamadı.`,
+    manageTeachers: "Öğretmenler",
+  },
+
+  teachers: {
+    title: "Öğretmenler",
+    addTeacher: "Öğretmen ekle",
+    search: "İsme göre ara…",
+    noMatch: (query: string) => `"${query}" ile eşleşen kimse bulunamadı.`,
+    noProfiles: "Henüz kimse yok.",
+    inactive: "Pasif",
+    deactivate: "Devre dışı bırak",
+    activate: "Etkinleştir",
+  },
+
+  teacherForm: {
+    title: "Öğretmen ekle",
+    editTitle: "Öğretmeni düzenle",
+    fullName: "Ad soyad",
+    email: "E-posta",
+    tempPassword: "Geçici şifre",
+    tempPasswordHint: "Bu şifreyi öğretmenle paylaşın.",
+    phone: "Telefon",
+    role: "Rol",
+  },
+
+  teacherActions: {
+    enterName: "Ad soyad girin.",
+    enterValidEmail: "Geçerli bir e-posta adresi girin.",
+    passwordTooShort: "Şifre en az 6 karakter olmalı.",
+    chooseRole: "Bir rol seçin.",
+    emailTaken: "Bu e-posta adresi zaten kullanılıyor.",
+    createFailed: "Öğretmen oluşturulamadı. Tekrar deneyin.",
+    saveFailed: "Değişiklikler kaydedilemedi. Tekrar deneyin.",
+    toggleFailed: "Durum değiştirilemedi. Tekrar deneyin.",
+    lastAdminError:
+      "Son aktif yöneticiyi devre dışı bırakamaz veya rolünü değiştiremezsiniz.",
+    notFound: "Kullanıcı bulunamadı.",
+    generic: "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
   },
 
   lessonForm: {
@@ -139,8 +178,8 @@ export const t = {
   },
 
   // Database values stay in English (lesson_type, skill_level,
-  // group_category, status) - these map each stored value to its Turkish
-  // display text. Riders / Süper Sörfçüler are proper names, not
+  // group_category, status, role) - these map each stored value to its
+  // Turkish display text. Riders / Süper Sörfçüler are proper names, not
   // translated further.
   enums: {
     lessonType: {
@@ -160,6 +199,10 @@ export const t = {
       scheduled: "Planlandı",
       cancelled: "İptal edildi",
       completed: "Tamamlandı",
+    } as Record<string, string>,
+    role: {
+      teacher: "Öğretmen",
+      admin: "Yönetici",
     } as Record<string, string>,
   },
 };

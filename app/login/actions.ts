@@ -31,7 +31,7 @@ export async function login(
   // Everything here can fail (bad creds, no network, RLS denial, etc).
   // None of it should ever bubble up as an uncaught exception - redirect()
   // is the only thing allowed to throw, and it's called outside this block.
-  let shouldRedirect = false;
+  let redirectTo: string | null = null;
   try {
     const supabase = await createClient();
 
@@ -50,7 +50,7 @@ export async function login(
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("is_active")
+      .select("role, is_active")
       .eq("id", data.user.id)
       .single();
 
@@ -59,12 +59,12 @@ export async function login(
       return { error: INACTIVE_ERROR };
     }
 
-    shouldRedirect = true;
+    redirectTo = profile.role === "admin" ? "/admin" : "/schedule";
   } catch (err) {
     return { error: isAuthRetryableFetchError(err) ? NETWORK_ERROR : GENERIC_ERROR };
   }
 
-  if (shouldRedirect) {
-    redirect("/");
+  if (redirectTo) {
+    redirect(redirectTo);
   }
 }

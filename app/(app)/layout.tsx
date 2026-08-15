@@ -11,20 +11,25 @@ export default async function AppLayout({
   children: React.ReactNode;
 }) {
   const profile = await getProfile();
+  const isAdmin = profile?.role === "admin";
+  const homeHref = isAdmin ? "/admin" : "/schedule";
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4">
-        <span className="truncate font-heading text-base font-semibold text-foreground">
+        <Link
+          href={homeHref}
+          className="truncate font-heading text-base font-semibold text-foreground"
+        >
           {t.brand.name}
-        </span>
+        </Link>
         <div className="flex items-center gap-3">
-          {profile?.role === "admin" && (
+          {isAdmin && (
             <Link
-              href="/admin"
+              href="/schedule"
               className="flex h-11 items-center rounded-lg px-3 text-base font-medium text-primary hover:bg-muted"
             >
-              {t.nav.admin}
+              {t.nav.schedule}
             </Link>
           )}
           {profile?.full_name && (

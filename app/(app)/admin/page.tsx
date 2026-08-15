@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 import { requireAdminProfile } from "@/lib/supabase/dal";
 import {
   formatDateParam,
@@ -58,6 +58,13 @@ export default async function AdminPage({
               ]}
             />
           </div>
+          <Link
+            href="/admin/teachers"
+            aria-label={t.admin.manageTeachers}
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground hover:bg-muted"
+          >
+            <Users className="size-5" />
+          </Link>
           <Button asChild size="sm" className="h-11 gap-1.5 px-3 text-base">
             <Link href={addLessonHref}>
               <Plus className="size-4" />
