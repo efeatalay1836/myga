@@ -60,30 +60,38 @@ export async function createTeacher(
     });
 
     if (authError || !authData.user) {
+      console.error("createTeacher: auth.admin.createUser failed", authError);
       return {
         error: isDuplicateEmailError(authError)
           ? t.teacherActions.emailTaken
-          : t.teacherActions.createFailed,
+          : `${t.teacherActions.createFailed} [DEBUG: ${authError?.message ?? "no user returned"}]`,
       };
     }
 
-    const { error: profileError } = await adminClient.from("profiles").insert({
-      id: authData.user.id,
-      full_name: fullName,
-      role,
-      is_active: true,
-    });
+    // A DB trigger (handle_new_user) already inserts a row into profiles
+    // for every new auth.users row, defaulting full_name to "" and role to
+    // "teacher". So the row exists by the time createUser() returns - this
+    // must update it (to set the real name/role), not insert a second one,
+    // or it fails on the profiles primary key.
+    const { error: profileError } = await adminClient
+      .from("profiles")
+      .update({ full_name: fullName, role })
+      .eq("id", authData.user.id);
 
     if (profileError) {
-      // Best-effort rollback so a failed profile insert doesn't leave an
+      console.error("createTeacher: profiles update failed", profileError);
+      // Best-effort rollback so a failed profile update doesn't leave an
       // orphaned, unusable auth account behind.
       await adminClient.auth.admin.deleteUser(authData.user.id).catch(() => {});
-      return { error: t.teacherActions.createFailed };
+      return { error: `${t.teacherActions.createFailed} [DEBUG: ${profileError.message}]` };
     }
 
     shouldRedirect = true;
-  } catch {
-    return { error: t.teacherActions.generic };
+  } catch (err) {
+    console.error("createTeacher: unexpected error", err);
+    return {
+      error: `${t.teacherActions.generic} [DEBUG: ${err instanceof Error ? err.message : String(err)}]`,
+    };
   }
 
   if (shouldRedirect) {
