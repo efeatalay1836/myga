@@ -64,7 +64,7 @@ export async function createTeacher(
       return {
         error: isDuplicateEmailError(authError)
           ? t.teacherActions.emailTaken
-          : `${t.teacherActions.createFailed} [DEBUG: ${authError?.message ?? "no user returned"}]`,
+          : t.teacherActions.createFailed,
       };
     }
 
@@ -83,15 +83,13 @@ export async function createTeacher(
       // Best-effort rollback so a failed profile update doesn't leave an
       // orphaned, unusable auth account behind.
       await adminClient.auth.admin.deleteUser(authData.user.id).catch(() => {});
-      return { error: `${t.teacherActions.createFailed} [DEBUG: ${profileError.message}]` };
+      return { error: t.teacherActions.createFailed };
     }
 
     shouldRedirect = true;
   } catch (err) {
     console.error("createTeacher: unexpected error", err);
-    return {
-      error: `${t.teacherActions.generic} [DEBUG: ${err instanceof Error ? err.message : String(err)}]`,
-    };
+    return { error: t.teacherActions.generic };
   }
 
   if (shouldRedirect) {
