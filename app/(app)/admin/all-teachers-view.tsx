@@ -169,6 +169,7 @@ export async function AllTeachersDay({
                           lesson={lesson}
                           overlapping={overlapping.has(lesson.id)}
                           href={editHrefFor(lesson.id, anchor)}
+                          addedByTeacher={lesson.createdBy === teacher.id}
                         />
                       ))}
                     </ul>

@@ -9,13 +9,14 @@ export type Lesson = {
   notes: string | null;
   studentName: string | null;
   studentPhone: string | null; // only ever set when lessonType === "private"
+  createdBy: string; // profile id - used by admin views to badge teacher-added lessons
 };
 
 // Shared shape for every lessons query in the app (teacher's own schedule,
 // admin all-teachers, admin one-teacher) so the select string and row
 // mapping only exist once.
 export const LESSON_SELECT =
-  "id, starts_at, ends_at, lesson_type, skill_level, group_category, status, notes, student_name, student_phone";
+  "id, starts_at, ends_at, lesson_type, skill_level, group_category, status, notes, student_name, student_phone, created_by";
 
 export type LessonRow = {
   id: string;
@@ -28,6 +29,7 @@ export type LessonRow = {
   notes: string | null;
   student_name: string | null;
   student_phone: string | null;
+  created_by: string;
 };
 
 export function mapLessonRow(row: LessonRow): Lesson {
@@ -42,6 +44,7 @@ export function mapLessonRow(row: LessonRow): Lesson {
     notes: row.notes,
     studentName: row.student_name,
     studentPhone: row.student_phone,
+    createdBy: row.created_by,
   };
 }
 

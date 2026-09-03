@@ -74,6 +74,7 @@ export async function OneTeacherView({
         basePath="/admin"
         extraParams={{ mode: "teacher", teacherId: selected.id }}
         editable
+        teacherId={selected.id}
       />
     </div>
   );

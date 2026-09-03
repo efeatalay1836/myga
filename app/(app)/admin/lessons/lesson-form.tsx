@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { createLesson, updateLesson, type LessonFormState } from "./actions";
+import { createOwnLesson } from "../../schedule/actions";
 import { TeacherField } from "./teacher-field";
 import { TimeFields } from "./time-fields";
 import { DeleteLessonButton } from "./delete-lesson-button";
@@ -43,6 +44,13 @@ type LessonFormProps =
       defaultTeacherId?: string;
     }
   | {
+      // Self-service creation from a teacher's own /schedule: no teacher
+      // picker, the lesson is always theirs.
+      mode: "create-own";
+      teacherId: string;
+      defaultDate?: string;
+    }
+  | {
       mode: "edit";
       teachers: TeacherOption[];
       lesson: LessonEditData;
@@ -50,8 +58,9 @@ type LessonFormProps =
     };
 
 export function LessonForm(props: LessonFormProps) {
-  const { mode, teachers } = props;
-  const action = mode === "edit" ? updateLesson : createLesson;
+  const { mode } = props;
+  const teachers = mode === "create-own" ? [] : props.teachers;
+  const action = mode === "edit" ? updateLesson : mode === "create-own" ? createOwnLesson : createLesson;
   const [state, formAction, pending] = useActionState<LessonFormState, FormData>(
     action,
     undefined
@@ -65,7 +74,8 @@ export function LessonForm(props: LessonFormProps) {
     mode === "edit" ? props.lesson.lessonType : "private"
   );
 
-  const cancelHref = mode === "edit" ? buildReturnUrl(props.returnContext) : "/admin";
+  const cancelHref =
+    mode === "edit" ? buildReturnUrl(props.returnContext) : mode === "create-own" ? "/schedule" : "/admin";
 
   return (
     <Card className="w-full max-w-lg">
@@ -94,13 +104,17 @@ export function LessonForm(props: LessonFormProps) {
             </>
           )}
 
-          <div className="flex flex-col gap-1.5">
-            <Label>{t.lessonForm.teacher}</Label>
-            <TeacherField
-              teachers={teachers}
-              defaultTeacherId={mode === "edit" ? props.lesson.teacherId : props.defaultTeacherId}
-            />
-          </div>
+          {mode === "create-own" ? (
+            <input type="hidden" name="teacherId" value={props.teacherId} />
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <Label>{t.lessonForm.teacher}</Label>
+              <TeacherField
+                teachers={teachers}
+                defaultTeacherId={mode === "edit" ? props.lesson.teacherId : props.defaultTeacherId}
+              />
+            </div>
+          )}
 
           <div className="flex flex-col gap-1.5">
             <Label>{t.lessonForm.date}</Label>

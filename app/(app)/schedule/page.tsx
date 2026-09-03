@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getAuthedUser } from "@/lib/supabase/dal";
 import {
+  formatDateParam,
   getViewRange,
   isScheduleView,
   parseDateParam,
@@ -47,5 +48,12 @@ export default async function SchedulePage({
   // `unknown` overrides that with our own verified-correct LessonRow shape.
   const lessons: Lesson[] = ((rows ?? []) as unknown as LessonRow[]).map(mapLessonRow);
 
-  return <ScheduleViewComponent view={view} anchor={anchor} lessons={lessons} />;
+  return (
+    <ScheduleViewComponent
+      view={view}
+      anchor={anchor}
+      lessons={lessons}
+      addLessonHref={`/schedule/new?date=${formatDateParam(anchor)}`}
+    />
+  );
 }

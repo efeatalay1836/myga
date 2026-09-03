@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { SegmentedNav } from "@/components/segmented-nav";
 import { DateJumpForm } from "@/components/date-jump-form";
 import {
@@ -72,6 +73,8 @@ export function ScheduleView({
   basePath = "/schedule",
   extraParams = {},
   editable = false,
+  addLessonHref,
+  teacherId,
 }: {
   view: ScheduleViewType;
   anchor: YMD;
@@ -81,6 +84,13 @@ export function ScheduleView({
   // Only ever set by the admin one-teacher view - a teacher's own schedule
   // is read-only, so its lesson cards never become edit links.
   editable?: boolean;
+  // Only ever set on a teacher's own /schedule - lets them add their own
+  // lessons without going through the admin area.
+  addLessonHref?: string;
+  // Only ever set by the admin one-teacher view - the teacher being viewed,
+  // used to badge lessons that teacher added themselves (created_by ===
+  // teacherId) rather than an admin scheduling for them.
+  teacherId?: string;
 }) {
   const { start, end } = getViewRange(view, anchor);
 
@@ -132,14 +142,26 @@ export function ScheduleView({
           </Link>
         </div>
 
-        <SegmentedNav
-          ariaLabel={t.schedule.viewNavAriaLabel}
-          options={VIEWS.map((v) => ({
-            href: href(v.value, anchor),
-            label: v.label,
-            active: v.value === view,
-          }))}
-        />
+        <div className="flex items-center gap-2">
+          <div className="flex-1">
+            <SegmentedNav
+              ariaLabel={t.schedule.viewNavAriaLabel}
+              options={VIEWS.map((v) => ({
+                href: href(v.value, anchor),
+                label: v.label,
+                active: v.value === view,
+              }))}
+            />
+          </div>
+          {addLessonHref && (
+            <Button asChild size="sm" className="h-11 shrink-0 gap-1.5 px-3 text-base">
+              <Link href={addLessonHref}>
+                <Plus className="size-4" />
+                {t.admin.addLesson}
+              </Link>
+            </Button>
+          )}
+        </div>
 
         <DateJumpForm
           action={basePath}
@@ -157,9 +179,9 @@ export function ScheduleView({
             extraParams={extraParams}
           />
         ) : view === "week" ? (
-          <WeekAgenda start={start} lessons={inRange} lessonHref={lessonHref} />
+          <WeekAgenda start={start} lessons={inRange} lessonHref={lessonHref} teacherId={teacherId} />
         ) : (
-          <DayAgenda lessons={inRange} lessonHref={lessonHref} />
+          <DayAgenda lessons={inRange} lessonHref={lessonHref} teacherId={teacherId} />
         )}
       </div>
     </div>
@@ -169,9 +191,11 @@ export function ScheduleView({
 function DayAgenda({
   lessons,
   lessonHref,
+  teacherId,
 }: {
   lessons: Lesson[];
   lessonHref?: (lessonId: string) => string;
+  teacherId?: string;
 }) {
   if (lessons.length === 0) {
     return <p className="text-base text-muted-foreground">{t.schedule.noLessonsDay}</p>;
@@ -179,7 +203,12 @@ function DayAgenda({
   return (
     <ul className="flex flex-col gap-2">
       {lessons.map((lesson) => (
-        <LessonCard key={lesson.id} lesson={lesson} href={lessonHref?.(lesson.id)} />
+        <LessonCard
+          key={lesson.id}
+          lesson={lesson}
+          href={lessonHref?.(lesson.id)}
+          addedByTeacher={teacherId !== undefined && lesson.createdBy === teacherId}
+        />
       ))}
     </ul>
   );
@@ -189,10 +218,12 @@ function WeekAgenda({
   start,
   lessons,
   lessonHref,
+  teacherId,
 }: {
   start: YMD;
   lessons: Lesson[];
   lessonHref?: (lessonId: string) => string;
+  teacherId?: string;
 }) {
   const today = todayYMD();
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
@@ -227,7 +258,12 @@ function WeekAgenda({
             ) : (
               <ul className="flex flex-col gap-2">
                 {dayLessons.map((lesson) => (
-                  <LessonCard key={lesson.id} lesson={lesson} href={lessonHref?.(lesson.id)} />
+                  <LessonCard
+                    key={lesson.id}
+                    lesson={lesson}
+                    href={lessonHref?.(lesson.id)}
+                    addedByTeacher={teacherId !== undefined && lesson.createdBy === teacherId}
+                  />
                 ))}
               </ul>
             )}

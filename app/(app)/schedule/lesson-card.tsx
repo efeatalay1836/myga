@@ -18,6 +18,7 @@ export function LessonCard({
   lesson,
   overlapping = false,
   href,
+  addedByTeacher = false,
 }: {
   lesson: Lesson;
   // Only ever set by the admin all-teachers view - a teacher's own
@@ -27,6 +28,10 @@ export function LessonCard({
   // editing. A teacher's own schedule never sets this, so their cards
   // stay plain (non-interactive) list items.
   href?: string;
+  // Only ever set by admin views (created_by === this lesson's teacher_id) -
+  // flags a lesson a teacher added themselves, as opposed to one an admin
+  // scheduled for them.
+  addedByTeacher?: boolean;
 }) {
   const cancelled = lesson.status === "cancelled";
   const style = LESSON_TYPE_STYLE[lesson.lessonType] ?? DEFAULT_LESSON_TYPE_STYLE;
@@ -58,6 +63,7 @@ export function LessonCard({
         <Badge variant="outline" className={style.badgeClassName}>
           {t.enums.lessonType[lesson.lessonType] ?? lesson.lessonType}
         </Badge>
+        {addedByTeacher && <Badge variant="secondary">{t.lessonCard.addedByTeacher}</Badge>}
         {lesson.groupCategory && (
           <Badge variant="secondary">
             {t.enums.groupCategory[lesson.groupCategory] ?? lesson.groupCategory}

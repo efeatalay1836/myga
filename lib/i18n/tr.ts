@@ -70,6 +70,7 @@ export const t = {
   lessonCard: {
     clash: "Çakışma",
     noStudents: "Öğrenci belirtilmemiş",
+    addedByTeacher: "Öğretmen ekledi",
   },
 
   admin: {
