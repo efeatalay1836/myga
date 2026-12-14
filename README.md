@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+MYGA Scheduling App
 
-## Getting Started
+A lesson scheduling web app for MYGA Windsurfing School in Alaçatı, Turkey. The schools teachers and office staff use it every day.
 
-First, run the development server:
+Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+For windsurfing teachers:
+- Each teacher has their own login and sees only their own schedule
+- Day, week and month views, designed for phone layout
+- Teachers can add new lessons to their own schedule
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For admins:
+- they can view every teachers schedule in one place
+- they are allowed to add, edit and delete lessons for any teacher
+- Each lesson records the student names and contact details, the lesson type and the skill level
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Extra info:
+- Strict access rules in the database, so teachers can never see one anothers data
+- No public sign up - so the admins create every account
+- All times are shown in Turkey time
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Built with
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js + React for the website
+- Supabase for the database, logins and security rules
+- shadcn/ui for the components
+- Vercel for the  hosting
